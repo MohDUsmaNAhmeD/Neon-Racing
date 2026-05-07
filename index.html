@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Neon Racing</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <canvas id="game-canvas"></canvas>
+    
+    <div id="ui-container">
+        <!-- Speed Lines Overlay -->
+        <div id="speed-lines" class="hidden"></div>
+        
+        <!-- MAIN MENU -->
+        <div id="start-menu" class="menu-overlay">
+            <h1 id="game-logo">NEON<br><span>RACING</span></h1>
+            
+            <div id="menu-main" class="menu-panel left-aligned">
+                <button class="neon-btn" id="btn-racing">RACE NOW</button>
+                <button class="neon-btn" id="btn-garage">GARAGE</button>
+                <button class="neon-btn" id="btn-multiplayer">MULTIPLAYER</button>
+                <button class="neon-btn" id="btn-settings">SETTINGS</button>
+            </div>
+
+            <!-- GARAGE -->
+            <div id="menu-garage" class="menu-panel left-aligned hidden">
+                <h2>GARAGE</h2>
+                <div class="garage-stats">
+                    <h3 id="garage-tank-name">VANGUARD</h3>
+                    <p id="garage-tank-desc">Balanced performance.</p>
+                    <div class="stat-row"><label>SPEED</label><div class="stat-bar-bg"><div class="stat-bar-fill" id="stat-speed"></div></div></div>
+                    <div class="stat-row"><label>ACCEL</label><div class="stat-bar-bg"><div class="stat-bar-fill" id="stat-accel"></div></div></div>
+                    <div class="stat-row"><label>HANDLING</label><div class="stat-bar-bg"><div class="stat-bar-fill" id="stat-steer"></div></div></div>
+                </div>
+                <div id="tank-variants-list" class="horizontal-list"></div>
+                <div class="garage-actions" style="margin-top: 15px; display: flex; gap: 10px;">
+                    <button class="neon-btn" id="btn-select-tank" style="flex:1;">SELECT</button>
+                    <button class="neon-btn secondary" id="btn-garage-back" style="flex:1;">BACK</button>
+                </div>
+            </div>
+
+            <!-- SETTINGS -->
+            <div id="menu-settings" class="menu-panel left-aligned hidden">
+                <h2>SETTINGS</h2>
+                <div class="settings-group">
+                    <label>GRAPHICS QUALITY</label>
+                    <div class="toggle-group" id="quality-toggles">
+                        <button class="toggle-btn" data-val="low">LOW</button>
+                        <button class="toggle-btn active" data-val="medium">MED</button>
+                        <button class="toggle-btn" data-val="high">HIGH</button>
+                    </div>
+                </div>
+                <div class="settings-group">
+                    <label>AUDIO VOLUME</label>
+                    <input type="range" id="vol-slider" min="0" max="100" value="100">
+                </div>
+                <button class="neon-btn secondary" id="btn-settings-back">BACK</button>
+            </div>
+
+            <!-- MULTIPLAYER -->
+            <div id="menu-multiplayer" class="menu-panel left-aligned hidden">
+                <h2>MULTIPLAYER</h2>
+                <button class="neon-btn" id="btn-create-lobby">CREATE ROOM</button>
+                <button class="neon-btn" id="btn-join-lobby">JOIN ROOM</button>
+                <button class="neon-btn secondary" id="btn-multi-back">BACK</button>
+            </div>
+
+            <div id="menu-create-room" class="menu-panel left-aligned hidden">
+                <h2>ROOM CREATED</h2>
+                <div class="room-code-display" id="created-room-code">WAITING...</div>
+                <div id="lobby-players" style="font-family:var(--font-head); font-size: 1.5rem; color:#fff; margin-bottom:10px;">Players: 1/4</div>
+                <button class="neon-btn" id="btn-start-created-room">START RACE</button>
+                <button class="neon-btn secondary" id="btn-create-back">BACK</button>
+            </div>
+
+            <div id="menu-join-room" class="menu-panel left-aligned hidden">
+                <h2>JOIN ROOM</h2>
+                <input type="text" id="room-id-input" placeholder="ENTER CODE" maxlength="6">
+                <button class="neon-btn" id="btn-join-room">JOIN</button>
+                <button class="neon-btn secondary" id="btn-join-back">BACK</button>
+            </div>
+        </div>
+
+        <!-- HUD -->
+        <div id="hud" class="hud-container hidden">
+            <!-- Top Center: Countdown & Messages -->
+            <div id="hud-center">
+                <div id="countdown-display">3</div>
+                <div id="hud-notify"></div>
+                <div id="drift-score" class="hidden">DRIFT +100</div>
+            </div>
+
+            <!-- Left: Speedometer -->
+            <div id="hud-left">
+                <div class="speed-ring">
+                    <svg viewBox="0 0 100 100"><circle class="speed-arc" cx="50" cy="50" r="45"></circle></svg>
+                    <div class="speed-text">
+                        <span id="speed-val">0</span>
+                        <span class="speed-unit">KM/H</span>
+                    </div>
+                    <div class="gear-text">GEAR <span id="gear-val">1</span></div>
+                </div>
+            </div>
+
+            <!-- Right: Race Info -->
+            <div id="hud-right">
+                <div class="pos-box">
+                    <span class="pos-label">POS</span>
+                    <span id="pos-val">1</span><span class="pos-suffix">ST</span>
+                </div>
+                <div class="lap-box">
+                    <span class="lap-label">LAP</span>
+                    <span id="lap-val">1/3</span>
+                </div>
+                <div class="time-box">
+                    <span id="time-val">00:00.00</span>
+                </div>
+            </div>
+
+            <!-- PowerUp Slot -->
+            <div id="powerup-slot">
+                <div id="powerup-icon">🎁</div>
+                <div id="powerup-name">NONE</div>
+            </div>
+
+            <!-- Bottom: Nitro/Boost -->
+            <div id="hud-bottom">
+                <div class="nitro-bar-container">
+                    <div class="nitro-bar-fill" id="nitro-bar"></div>
+                </div>
+                <span class="nitro-label">BOOST</span>
+            </div>
+            
+            <button id="btn-pause" class="icon-btn">||</button>
+            
+            <!-- Mobile Controls -->
+            <div id="mobile-ui">
+                <div id="joystick-zone">
+                    <div id="joystick-base"><div id="joystick-knob"></div></div>
+                </div>
+                <button id="btn-fire" class="action-btn">DRIFT</button>
+                <button id="btn-item" class="action-btn" style="right: 210px; bottom: 120px; width: 100px; height: 100px; font-size: 1rem; border-color: #00ff88; box-shadow: 0 0 20px rgba(0,255,136,0.4); background: rgba(0,255,136,0.2);">ITEM</button>
+            </div>
+        </div>
+
+        <!-- Pause Menu -->
+        <div id="pause-menu" class="hidden menu-overlay">
+            <div class="menu-panel left-aligned">
+                <h2>PAUSED</h2>
+                <button class="neon-btn" id="btn-resume">RESUME</button>
+                <button class="neon-btn secondary" id="btn-quit">QUIT</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="fps-counter">FPS: 60</div>
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+            }
+        }
+    </script>
+    <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+    <script type="module" src="main.js"></script>
+</body>
+</html>
